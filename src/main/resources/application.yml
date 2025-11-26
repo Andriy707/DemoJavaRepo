@@ -1,0 +1,76 @@
+spring:
+  application:
+    name: hotel-booking-service
+
+  # PostgreSQL Database Configuration
+  # Database Tables: hotels, rooms, customers, bookings
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hotel_booking_db
+    username: hotel_user
+    password: hotel_password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: hotel-booking-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+  # Elasticsearch Configuration
+  # Indices: hotels, rooms
+  elasticsearch:
+    uris: http://localhost:9200
+
+# Kafka Topics Configuration
+# Topics are documented here for easy discovery
+kafka:
+  topics:
+    booking-events: booking-events      # Booking creation, updates, cancellations
+    customer-events: customer-events    # Customer registration, updates
+    notification-events: notification-events  # Email/SMS notifications
+
+# Spring Boot Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  health:
+    kafka:
+      enabled: true
+    elasticsearch:
+      enabled: true
+
+# Server Configuration
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Logging Configuration
+logging:
+  level:
+    com.example.demo: DEBUG
+    org.springframework.kafka: INFO
+    org.springframework.data.elasticsearch: INFO
+
